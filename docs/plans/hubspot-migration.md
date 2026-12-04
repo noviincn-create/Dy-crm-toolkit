@@ -24,7 +24,7 @@
 ## Milestoneها
 - [x] **M0** نوشتن این پلن و push
 - [x] **M1** حذف همهٔ Dynamics/ماژول‌های بی‌مصرف؛ اسکلت HubSpot (مانیفست، کلاینت API، تنظیمات)؛ typecheck + build سبز
-- [ ] **M2** KYC روی HubSpot (Contact/Company، تکراری‌یابی، OTP، پیامک خوش‌آمد، propertyهای سفارشی) + تست
+- [x] **M2** KYC روی HubSpot (Contact/Company، تکراری‌یابی، OTP، پیامک خوش‌آمد، propertyهای سفارشی) + تست
 - [ ] **M3** فاکتور فارسی از Deal + Line Items + تست رندر
 - [ ] **M4** گزارش فروش از Deal/Line Item + تست
 - [ ] **M5** مستندات (README، docs)، نسخه ۲.۰.۰، grep نهایی «dynamics|xrm|odata|crm.systan|systan_» = صفر، build نهایی، push

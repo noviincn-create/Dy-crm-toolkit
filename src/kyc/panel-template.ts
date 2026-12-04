@@ -1,4 +1,4 @@
-/** Markup + styles of the KYC block (rendered inside a shadow root so Dynamics styles cannot leak in). */
+/** Markup + styles of the KYC block (rendered inside a shadow root so HubSpot styles cannot leak in). */
 export const panelHtml = (otpLength: number): string => `
     <style>
       :host { display: block; margin: 8px 0 16px; font: 14px/1.65 Vazirmatn, "Segoe UI", Tahoma, sans-serif;
@@ -9,11 +9,15 @@ export const panelHtml = (otpLength: number): string => `
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
       svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
-      section { direction: rtl; padding: 18px; border: 1px solid var(--ln); border-radius: 20px; background: var(--bg); color: var(--tx);
+      section { max-height: calc(100vh - 40px); overflow: auto; direction: rtl; padding: 18px; border: 1px solid var(--ln); border-radius: 20px; background: var(--bg); color: var(--tx);
         box-shadow: 0 1px 3px rgba(16,24,40,.08), 0 12px 28px -12px rgba(16,24,40,.18); }
       header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
       .badge { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; color: var(--pr);
         background: linear-gradient(145deg, var(--pr-s), color-mix(in srgb, var(--pr) 22%, var(--pr-s))); }
+      .x { width: 34px !important; min-height: 34px !important; margin-inline-start: auto; background: var(--s3) !important; color: var(--mu) !important; padding: 0 !important; }
+      .kinds { display: flex; gap: 6px; padding: 5px; margin-bottom: 16px; background: var(--s3); border-radius: 14px; }
+      .kinds button { min-height: 38px; background: transparent; color: var(--mu); font-weight: 700; }
+      .kinds button.on { background: var(--bg); color: var(--pr); box-shadow: 0 1px 3px rgba(16,24,40,.12); }
       h3 { margin: 0; font-size: 15.5px; font-weight: 800; }
       .steps { display: flex; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: s; }
       .steps li { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; color: var(--mu); font-weight: 600; transition: .2s; }
@@ -58,7 +62,9 @@ export const panelHtml = (otpLength: number): string => `
       <header>
         <span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9z"/></svg></span>
         <h3 id="title"></h3>
+        <button type="button" id="close" class="x" aria-label="بستن">✕</button>
       </header>
+      <div class="kinds" role="tablist"><button type="button" data-k="person" class="on">مخاطب حقیقی</button><button type="button" data-k="company">شرکت (حقوقی)</button></div>
       <ol class="steps" id="steps" aria-hidden="true"><li data-s="check" data-n="۱">جستجو</li><li data-s="details" data-n="۲">احراز هویت</li><li data-s="otp" data-n="۳">تایید موبایل</li></ol>
       <label><span id="codeLabel"></span><input id="code" inputmode="numeric" autocomplete="off" placeholder="----------"></label>
       <label id="birthRow" hidden><span>تاریخ تولد (شمسی)</span>

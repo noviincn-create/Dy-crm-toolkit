@@ -1,4 +1,14 @@
 /** Typed message contract between the content scripts / extension pages and the background service worker. */
+export type KycKind = "person" | "company";
+
+/** A HubSpot record found by a KYC lookup. */
+export interface HsRef {
+  id: string;
+  name: string;
+  url: string;
+  props: Record<string, string>;
+}
+
 export type ZohalEndpoint = "national_identity_inquiry" | "company_inquiry";
 
 export type BgRequest =
@@ -7,7 +17,12 @@ export type BgRequest =
   | { type: "welcome"; mobile: string; firstname?: string; lastname?: string }
   | { type: "otpVerify"; mobile: string; code: string }
   /** Token check: returns the HubSpot portal id. */
-  | { type: "hsStatus" };
+  | { type: "hsStatus" }
+  | { type: "hsFindByCode"; kind: KycKind; code: string }
+  | { type: "hsFindMobile"; mobile: string }
+  | { type: "hsNameTaken"; first: string; last: string }
+  /** Creates (no id) or updates a contact / company; custom properties are created on first use. */
+  | { type: "hsSave"; kind: KycKind; id?: string; props: Record<string, string> };
 
 export type BgRequestType = BgRequest["type"];
 
@@ -22,6 +37,10 @@ export interface BgResponseMap {
   welcome: Record<string, never>;
   otpVerify: Record<string, never>;
   hsStatus: { portalId: number; uiDomain?: string };
+  hsFindByCode: { found: HsRef | null };
+  hsFindMobile: { found: HsRef | null };
+  hsNameTaken: { found: HsRef | null };
+  hsSave: { id: string; url: string; created: boolean };
 }
 
 export type BgError = { error: string };

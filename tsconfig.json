@@ -23,7 +23,6 @@
     "src/**/*.ts"
   ],
   "exclude": [
-    "src/kyc",
     "src/invoice",
     "src/report"
   ]

@@ -9,9 +9,10 @@
     "build": "node esbuild.config.mjs",
     "watch": "node esbuild.config.mjs --watch",
     "zip": "npm run build && cd dist && zip -qr ../dy-crm-toolkit-dist.zip .",
-    "test": "npm run build && npm run test:hubspot && npm run test:footer",
+    "test": "npm run build && npm run test:hubspot && npm run test:kyc && npm run test:footer",
     "test:hubspot": "tsx tests/hubspot.test.ts",
-    "test:footer": "tsx tests/footer.test.ts dist/content/footer.js"
+    "test:footer": "tsx tests/footer.test.ts dist/content/footer.js",
+    "test:kyc": "tsx tests/kyc.test.ts dist/content/kyc.js"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.280",

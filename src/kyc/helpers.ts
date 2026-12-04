@@ -37,9 +37,3 @@ export function parseMobile(raw: string): string | null {
   if (d.startsWith("0")) d = d.slice(1);
   return /^9\d{9}$/.test(d) ? d : null;
 }
-
-/** OData string-literal escape. */
-export const oq = (v: string): string => v.replace(/'/g, "''");
-
-/** Older records may hold Arabic ي/ك. */
-export const arabic = (v: string): string => v.replace(/ی/g, "ي").replace(/ک/g, "ك");

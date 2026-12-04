@@ -3,20 +3,42 @@
   "name": "DY CRM Toolkit",
   "version": "2.0.0",
   "description": "HubSpot toolkit: Zohal KYC with SMS OTP, Persian sales invoice from a deal, sales dashboard and print footer.",
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "host_permissions": [
     "https://service.zohal.io/*",
     "https://edge.ippanel.com/*",
     "https://api.hubapi.com/*"
   ],
-  "background": { "service_worker": "background.js" },
+  "background": {
+    "service_worker": "background.js"
+  },
   "options_page": "options.html",
-  "action": { "default_title": "گزارش فروش" },
-  "omnibox": { "keyword": "nv" },
+  "action": {
+    "default_title": "گزارش فروش"
+  },
+  "omnibox": {
+    "keyword": "nv"
+  },
   "content_scripts": [
     {
-      "matches": ["https://*.hubspot.com/*"],
-      "js": ["content/footer.js"],
+      "matches": [
+        "https://*.hubspot.com/*"
+      ],
+      "js": [
+        "content/kyc.js"
+      ],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    },
+    {
+      "matches": [
+        "https://*.hubspot.com/*"
+      ],
+      "js": [
+        "content/footer.js"
+      ],
       "run_at": "document_idle",
       "world": "ISOLATED"
     }

@@ -8,6 +8,7 @@ import {
 import { hsAccount } from "../shared/hubspot";
 import type { BgError, BgRequest, BgRequestType, BgResponseMap, ZohalEndpoint, ZohalResponse } from "../shared/messages";
 import { errorMessage } from "../shared/text";
+import { hsFindByCode, hsFindMobile, hsNameTaken, hsSave } from "./kyc";
 import { installReport } from "./report";
 
 const OTP_TTL = 2 * 60_000;
@@ -112,6 +113,11 @@ const handlers: Handlers = {
     await chrome.storage.session.remove("otp"); // single use
     return {};
   },
+
+  hsFindByCode: ({ kind, code }) => hsFindByCode(kind, code),
+  hsFindMobile: ({ mobile }) => hsFindMobile(mobile),
+  hsNameTaken: ({ first, last }) => hsNameTaken(first, last),
+  hsSave: ({ kind, id, props }) => hsSave(kind, id, props),
 
   async hsStatus() {
     const { [HUBSPOT_TOKEN_KEY]: token = "" } = await chrome.storage.local.get<Record<string, string>>({ [HUBSPOT_TOKEN_KEY]: "" });

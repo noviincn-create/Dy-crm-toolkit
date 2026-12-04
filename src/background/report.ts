@@ -1,38 +1,28 @@
-/**
- * Omnibox entry: type `nv`, press Tab / Space, then Enter (or `nv report`). Focuses a CRM tab and opens the dashboard
- * there; without a CRM tab a new one is opened on the CRM address with `#novinvn=report`.
- */
-import { parseNovinvn, routeUrl } from "../shared/novinvn";
-import { crmBase } from "../shared/crm-url";
-
-const CRM_TABS = "https://*.crm.systan.com/*";
+/** Opens the sales dashboard (extension page report.html): omnibox keyword `nv` and the toolbar button. */
+const REPORT_PAGE = "report.html";
 
 export async function openReport(): Promise<void> {
-  const tabs = (await chrome.tabs.query({ url: CRM_TABS })).filter((t) => t.id !== undefined);
-  tabs.sort((a, b) => Number(b.active && b.highlighted) - Number(a.active && a.highlighted));
-
-  for (const tab of tabs) {
-    try {
-      const res = (await chrome.tabs.sendMessage(tab.id!, { type: "reportOpen" }, { frameId: 0 })) as { ok?: boolean } | undefined;
-      if (!res?.ok) continue;
-      await chrome.tabs.update(tab.id!, { active: true });
-      if (tab.windowId !== undefined) await chrome.windows.update(tab.windowId, { focused: true });
-      return;
-    } catch { /* tab has no listener (still loading / old content script): try the next one */ }
+  const url = chrome.runtime.getURL(REPORT_PAGE);
+  const [existing] = await chrome.tabs.query({ url });
+  if (existing?.id !== undefined) {
+    await chrome.tabs.update(existing.id, { active: true });
+    if (existing.windowId !== undefined) await chrome.windows.update(existing.windowId, { focused: true });
+    return;
   }
-  await chrome.tabs.create({ url: routeUrl(await crmBase(), "report") });
+  await chrome.tabs.create({ url });
 }
 
 const isReport = (text: string): boolean => {
   const t = text.trim().toLowerCase();
-  return t === "" || t === "report" || parseNovinvn(t) === "report" || t === "گزارش";
+  return t === "" || t === "report" || t === "گزارش";
 };
 
-export function installReportOmnibox(): void {
+export function installReport(): void {
   chrome.omnibox.setDefaultSuggestion({ description: "گزارش فروش نوین (Enter)" });
   chrome.omnibox.onInputChanged.addListener((text, suggest) => {
     if (text.trim() === "" || "report".startsWith(text.trim().toLowerCase())) suggest([{ content: "report", description: "report — داشبورد فروش نوین" }]);
     else suggest([]);
   });
   chrome.omnibox.onInputEntered.addListener((text) => { if (isReport(text)) void openReport(); });
+  chrome.action.onClicked.addListener(() => { void openReport(); });
 }

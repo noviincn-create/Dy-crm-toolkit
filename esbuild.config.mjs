@@ -7,16 +7,7 @@ const watch = process.argv.includes("--watch");
 
 const entries = {
   background: "src/background/index.ts",
-  "content/close": "src/close/index.ts",
-  "content/kyc": "src/kyc/index.ts",
-  "content/invoice": "src/invoice/content.ts",
-  "content/quick": "src/quick/content.ts",
   "content/footer": "src/footer/content.ts",
-  "content/invoice-bridge": "src/invoice/bridge.ts",
-  "content/sm-bridge": "src/session-manager/bridge.ts",
-  "content/report": "src/report/index.ts",
-  "report/page": "src/report/page.ts",
-  "content/report-bridge": "src/report/bridge.ts",
   "options/options": "src/options/options.ts",
 };
 

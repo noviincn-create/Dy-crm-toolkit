@@ -1,13 +1,12 @@
-/** Options page: KYC / Zohal / IPPanel secrets, field mappings and invoice print settings. */
+/** Options page: HubSpot / Zohal / IPPanel secrets, invoice print settings and print footer. */
 import {
-  CONTACT_NATIONAL_FIELD, DEFAULTS, FOOTER_STORAGE_KEY, INVOICE_DEFAULTS, INVOICE_STORAGE_KEY, mergeInvoiceConfig,
-  mergeFooterConfig, mergeQuickConfig, QUICK_STORAGE_KEY, type QuickConfig, type QuickConfigInput, type FooterConfig, type FooterConfigInput, type InvoiceConfig, type InvoiceConfigInput, type InvoiceSeller, type KycSettings, type SecretSettings,
+  FOOTER_STORAGE_KEY, HUBSPOT_TOKEN_KEY, INVOICE_DEFAULTS, INVOICE_STORAGE_KEY, mergeFooterConfig, mergeInvoiceConfig,
+  type FooterConfig, type FooterConfigInput, type InvoiceConfig, type InvoiceConfigInput, type InvoiceSeller,
 } from "../shared/config";
+import type { BgError, BgResponseMap } from "../shared/messages";
 
-type TextSettingId = "token" | "contactNationalField" | "accountNationalField" | "titleField" | "titleMale" | "titleFemale" | "ippanelApiKey";
-const IDS: TextSettingId[] = ["token", "contactNationalField", "accountNationalField", "titleField", "titleMale", "titleFemale", "ippanelApiKey"];
-const FIELD_DEFAULT_IDS = ["contactNationalField", "accountNationalField", "titleField", "titleMale", "titleFemale"] as const;
-type StoredSettings = KycSettings & SecretSettings;
+const SECRET_IDS = ["hubspotToken", "token", "ippanelApiKey"] as const;
+const STORAGE_KEY: Record<(typeof SECRET_IDS)[number], string> = { hubspotToken: HUBSPOT_TOKEN_KEY, token: "token", ippanelApiKey: "ippanelApiKey" };
 
 const $ = <T extends HTMLElement = HTMLInputElement>(id: string): T => {
   const el = document.getElementById(id);
@@ -17,14 +16,9 @@ const $ = <T extends HTMLElement = HTMLInputElement>(id: string): T => {
 let statusTimer = 0;
 
 $<HTMLElement>("ver").textContent = "نسخه " + chrome.runtime.getManifest().version;
-$("contactNationalField").readOnly = true;
 
-chrome.storage.local.get({ token: "", ippanelApiKey: "", ...DEFAULTS }).then(async (stored) => {
-  const cfg = stored as StoredSettings;
-  cfg.contactNationalField = CONTACT_NATIONAL_FIELD;
-  await chrome.storage.local.set({ contactNationalField: CONTACT_NATIONAL_FIELD });
-  IDS.forEach((id) => { $(id).value = cfg[id]; });
-  $("autoSave").checked = !!cfg.autoSave;
+chrome.storage.local.get(Object.fromEntries(SECRET_IDS.map((id) => [STORAGE_KEY[id], ""]))).then((stored) => {
+  SECRET_IDS.forEach((id) => { $(id).value = String(stored[STORAGE_KEY[id]] ?? ""); });
 });
 
 const say = (text: string, ok = false): void => {
@@ -36,7 +30,7 @@ const say = (text: string, ok = false): void => {
 };
 
 // tabs
-const tabs = [["tab-kyc", "p-kyc"], ["tab-close", "p-close"], ["tab-inv", "p-inv"], ["tab-quick", "p-quick"], ["tab-foot", "p-foot"]] as const;
+const tabs = [["tab-hs", "p-hs"], ["tab-kyc", "p-kyc"], ["tab-inv", "p-inv"], ["tab-foot", "p-foot"]] as const;
 tabs.forEach(([t, p]) => {
   $<HTMLElement>(t).onclick = () => tabs.forEach(([t2, p2]) => {
     $<HTMLElement>(t2).setAttribute("aria-selected", String(t2 === t));
@@ -52,29 +46,40 @@ document.querySelectorAll<HTMLElement>(".eye").forEach((b) => {
   };
 });
 
+async function saveSecrets(): Promise<void> {
+  await chrome.storage.local.set(Object.fromEntries(SECRET_IDS.map((id) => [STORAGE_KEY[id], $(id).value.trim()])));
+}
+
 async function save(): Promise<void> {
-  const values = IDS.map((id): [TextSettingId, string] => [
-    id,
-    id === "contactNationalField" ? CONTACT_NATIONAL_FIELD : $(id).value.trim() || String((DEFAULTS as unknown as Record<string, unknown>)[id] ?? ""),
-  ]);
-  await chrome.storage.local.set({ ...Object.fromEntries(values), autoSave: $("autoSave").checked });
+  await saveSecrets();
   await saveInvoice();
   await saveFooter();
-  await saveQuick();
-  values.forEach(([id, v]) => { $(id).value = v; });
   say("ذخیره شد ✓", true);
 }
 
 $<HTMLElement>("save").onclick = () => void save();
-$<HTMLElement>("reset").onclick = () => {
-  FIELD_DEFAULT_IDS.forEach((id) => { $(id).value = id === "contactNationalField" ? CONTACT_NATIONAL_FIELD : DEFAULTS[id]; });
-  say("مقادیر پیش‌فرض جایگزین شد؛ برای اعمال ذخیره کنید.");
-};
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); void save(); }
 });
 
-// ---- invoice print (read by invoice/bridge.ts; defaults shared with invoice/content.ts) ----
+// HubSpot connection test (the token is saved first, then the background checks it)
+$<HTMLElement>("hs-test").onclick = async () => {
+  const out = $<HTMLElement>("hs-status");
+  out.textContent = "در حال بررسی…";
+  out.className = "";
+  try {
+    await saveSecrets();
+    const res = (await chrome.runtime.sendMessage({ type: "hsStatus" })) as BgResponseMap["hsStatus"] | BgError;
+    if ("error" in res) throw new Error(res.error);
+    out.textContent = `اتصال برقرار است ✓ (Portal ${res.portalId})`;
+    out.className = "ok";
+  } catch (e) {
+    out.textContent = e instanceof Error ? e.message : String(e);
+    out.className = "";
+  }
+};
+
+// ---- invoice print (read by invoice/content.ts) ----
 const INV_SELLER: Record<keyof InvoiceSeller, string> = {
   name: "inv-sname", guild: "inv-sguild", economicCode: "inv-seco", regNo: "inv-sreg", province: "inv-sprov", county: "inv-scounty", city: "inv-scity", postal: "inv-spostal", phone: "inv-sphone", address: "inv-saddr",
 };
@@ -118,34 +123,4 @@ async function saveFooter(): Promise<void> {
   const cfg: FooterConfig = mergeFooterConfig(raw);
   $("ft-size").value = String(cfg.size);
   await chrome.storage.local.set({ [FOOTER_STORAGE_KEY]: cfg });
-}
-
-// ---- quick session (read by quick/content.ts and background/quick.ts) ----
-chrome.storage.local.get({ [QUICK_STORAGE_KEY]: {} }).then((r) => {
-  const c = mergeQuickConfig(r[QUICK_STORAGE_KEY] as QuickConfigInput);
-  $("q-enabled").checked = c.enabled;
-  $<HTMLSelectElement>("q-start").value = c.startKey;
-  $<HTMLSelectElement>("q-end").value = c.endKey;
-  $("q-tap").value = String(c.tapMs);
-  $("q-pl").value = c.mainPriceList;
-  $("q-url").value = c.crmUrl;
-  $("q-open").checked = c.openForm;
-});
-
-async function saveQuick(): Promise<void> {
-  const cfg: QuickConfig = mergeQuickConfig({
-    enabled: $("q-enabled").checked,
-    startKey: $<HTMLSelectElement>("q-start").value as QuickConfig["startKey"],
-    endKey: $<HTMLSelectElement>("q-end").value as QuickConfig["endKey"],
-    tapMs: Number($("q-tap").value.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))),
-    mainPriceList: $("q-pl").value,
-    crmUrl: $("q-url").value,
-    openForm: $("q-open").checked,
-  });
-  $<HTMLSelectElement>("q-start").value = cfg.startKey;
-  $<HTMLSelectElement>("q-end").value = cfg.endKey; // one key cannot do both: the end key may have been switched off
-  $("q-tap").value = String(cfg.tapMs);
-  $("q-pl").value = cfg.mainPriceList;
-  $("q-url").value = cfg.crmUrl;
-  await chrome.storage.local.set({ [QUICK_STORAGE_KEY]: cfg });
 }

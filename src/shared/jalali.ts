@@ -135,7 +135,7 @@ export function persianMonthBounds(jy: number, jm: number): { start: Date; end: 
   return { start: at(jy, jm), end: jm === 12 ? at(jy + 1, 1) : at(jy, jm + 1) };
 }
 
-/** `YYYY-MM-DDTHH:mm:ssZ` (no milliseconds), the form OData filters expect. */
+/** `YYYY-MM-DDTHH:mm:ssZ` (no milliseconds), the ISO form used for API filters. */
 export const isoUtc = (d: Date): string => d.toISOString().replace(/\.\d{3}Z$/, "Z");
 
 /** Persian date for display, e.g. ۱۴۰۵/۰۸/۱۹ (browser default digits). */

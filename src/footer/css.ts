@@ -12,14 +12,12 @@ export interface FooterContext {
 /** CSS string literal: escapes quotes/backslashes and turns line breaks into `\A`. */
 export const cssStr = (s: string): string => '"' + s.replace(/[\\"]/g, "\\$&").replace(/\r?\n/g, "\\A ") + '"';
 
-const KEEP_PARAMS = ["etn", "id", "pagetype", "appid"];
-
-/** Address shown in the footer; with `trim` only the parameters that identify the record are kept. */
+/** Address shown in the footer; with `trim` the query string is dropped too (HubSpot record pages are identified by the path). */
 export function footerUrl(href: string, trim: boolean): string {
   try {
     const u = new URL(href);
     u.hash = "";
-    if (trim) for (const k of [...u.searchParams.keys()]) if (!KEEP_PARAMS.includes(k)) u.searchParams.delete(k);
+    if (trim) u.search = "";
     return u.toString().replace(/^https?:\/\//, "");
   } catch {
     return href;

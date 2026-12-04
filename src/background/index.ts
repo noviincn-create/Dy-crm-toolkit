@@ -1,15 +1,14 @@
 /**
- * Service worker. External calls live here (not in the page) so API keys never reach Dynamics and CORS doesn't apply.
+ * Service worker. External calls live here (not in the page) so API keys never reach HubSpot and CORS doesn't apply.
  */
 import {
-  CONTACT_NATIONAL_FIELD, DEFAULTS, IPPANEL_URL, OTP_LENGTH, OTP_PARAM_NAME, OTP_PATTERN, SENDER_NUMBER, WELCOME_PATTERN, ZOHAL_URL,
-  type KycSettings, type SecretSettings,
+  HUBSPOT_TOKEN_KEY, IPPANEL_URL, OTP_LENGTH, OTP_PARAM_NAME, OTP_PATTERN, SENDER_NUMBER, WELCOME_PATTERN, ZOHAL_URL,
+  type SecretSettings,
 } from "../shared/config";
+import { hsAccount } from "../shared/hubspot";
 import type { BgError, BgRequest, BgRequestType, BgResponseMap, ZohalEndpoint, ZohalResponse } from "../shared/messages";
 import { errorMessage } from "../shared/text";
-import { handleSmMessage, installSessionManager } from "../session-manager/service";
-import { handleQuick, installQuickTransport } from "./quick";
-import { installReportOmnibox } from "./report";
+import { installReport } from "./report";
 
 const OTP_TTL = 2 * 60_000;
 const OTP_COOLDOWN = 60_000;
@@ -61,14 +60,6 @@ const isMobile = (m: string): boolean => /^9\d{9}$/.test(m);
 type Handlers = { [K in BgRequestType]: (msg: Extract<BgRequest, { type: K }>) => Promise<BgResponseMap[K]> };
 
 const handlers: Handlers = {
-  async getConfig() {
-    const config = await chrome.storage.local.get<KycSettings>(DEFAULTS as unknown as Record<string, unknown>) as KycSettings;
-    // Migrate stale saved Contact field names from older extension versions.
-    config.contactNationalField = CONTACT_NATIONAL_FIELD;
-    await chrome.storage.local.set({ contactNationalField: CONTACT_NATIONAL_FIELD });
-    return { config };
-  },
-
   async zohal({ endpoint, body }) {
     if (!ZOHAL_ENDPOINTS.has(endpoint)) throw new Error("endpoint نامعتبر است.");
     const { token } = await chrome.storage.local.get<Pick<SecretSettings, "token">>({ token: "" });
@@ -122,42 +113,18 @@ const handlers: Handlers = {
     return {};
   },
 
-  // Session Manager (pause / resume / recovery); never rejects: failures are returned as { ok: false }
-  sm({ req }) {
-    return handleSmMessage(req);
-  },
-
-  // Quick session (popup on any website): CRM calls are made here with the browser's CRM cookies; never rejects
-  quick({ req }) {
-    return handleQuick(req);
-  },
-
-  // A frame (e.g. an iframe) saw the shortcut: the popup always opens in the top frame of that tab. Handled in the listener (needs the sender).
-  async quickTrigger() {
-    return {};
+  async hsStatus() {
+    const { [HUBSPOT_TOKEN_KEY]: token = "" } = await chrome.storage.local.get<Record<string, string>>({ [HUBSPOT_TOKEN_KEY]: "" });
+    return hsAccount(token);
   },
 };
 
 chrome.runtime.onMessage.addListener((msg: BgRequest | undefined, _sender, reply: (r: BgResponseMap[BgRequestType] | BgError) => void) => {
   const handler = msg && (handlers as Record<string, ((m: BgRequest) => Promise<BgResponseMap[BgRequestType]>) | undefined>)[msg.type];
   if (!handler) return;
-  if (msg.type === "quickTrigger") {
-    const tabId = _sender.tab?.id;
-    if ((msg.which === "start" || msg.which === "end") && tabId !== undefined) {
-      chrome.tabs.sendMessage(tabId, { type: "quickOpen", which: msg.which }, { frameId: 0 }).catch(() => undefined);
-    }
-    reply({});
-    return;
-  }
   handler(msg).then(reply, (e: unknown) => reply({ error: errorMessage(e) }));
   return true; // async reply
 });
 
-// Quick session: the shared Web API client talks to the CRM address with the browser's CRM cookies
-installQuickTransport();
-
-// Omnibox keyword "nv" opens the sales dashboard
-installReportOmnibox();
-
-// Session Manager: recovery on worker/browser start + periodic sweep (listeners registered synchronously, as MV3 requires)
-installSessionManager();
+// Omnibox keyword "nv" and the toolbar button open the sales dashboard
+installReport();

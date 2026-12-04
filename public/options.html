@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>تنظیمات DY CRM Toolkit</title>
+  <title>تنظیمات DY CRM Toolkit — HubSpot</title>
   <style>
     :root {
       --bg: #f5f7fb; --card: #ffffff; --tx: #172033; --mu: #68758b; --ln: #e4e9f2;
@@ -79,81 +79,50 @@
   <div class="wrap">
     <header>
       <div class="logo" aria-hidden="true">DY</div>
-      <div><h1>DY CRM Toolkit</h1><div class="ver" id="ver"></div></div>
+      <div><h1>DY CRM Toolkit — HubSpot</h1><div class="ver" id="ver"></div></div>
     </header>
 
     <nav role="tablist">
-      <button role="tab" id="tab-kyc" aria-selected="true" aria-controls="p-kyc">احراز هویت (KYC)</button>
-      <button role="tab" id="tab-close" aria-selected="false" aria-controls="p-close">بستن فرصت</button>
+      <button role="tab" id="tab-hs" aria-selected="true" aria-controls="p-hs">اتصال HubSpot</button>
+      <button role="tab" id="tab-kyc" aria-selected="false" aria-controls="p-kyc">احراز هویت (KYC)</button>
       <button role="tab" id="tab-inv" aria-selected="false" aria-controls="p-inv">چاپ فاکتور</button>
-      <button role="tab" id="tab-quick" aria-selected="false" aria-controls="p-quick">جلسهٔ سریع</button>
       <button role="tab" id="tab-foot" aria-selected="false" aria-controls="p-foot">پاورقی چاپ</button>
     </nav>
 
-    <section id="p-kyc" role="tabpanel" aria-labelledby="tab-kyc">
+    <section id="p-hs" role="tabpanel" aria-labelledby="tab-hs">
       <div class="card">
-        <h2>رفتار فرم</h2>
-        <p>پس از تایید موبایل چه اتفاقی بیفتد.</p>
-        <label class="sw"><input type="checkbox" id="autoSave"><i></i>
-          <span><b>ذخیره و بستن خودکار</b><small>بعد از پر شدن فرم Quick Create، دکمهٔ «ذخیره و بستن» زده شود.</small></span></label>
-      </div>
-
-      <div class="card">
-        <h2>زحل</h2><p>سرویس استعلام کد ملی و شناسه ملی.</p>
-        <label class="f"><span>توکن زحل</span>
-          <div class="in"><input id="token" type="password" autocomplete="off" placeholder="Bearer token"><button type="button" class="eye" data-for="token" aria-label="نمایش/پنهان">👁</button></div>
-        </label>
-      </div>
-
-      <div class="card">
-        <h2>پیامک تایید (IPPanel)</h2><p>ارسال با الگو (Pattern) از <span dir="ltr">edge.ippanel.com</span>.</p>
-        <label class="f"><span>کلید API / توکن <small>(Authorization)</small></span>
-          <div class="in"><input id="ippanelApiKey" type="password" autocomplete="off"><button type="button" class="eye" data-for="ippanelApiKey" aria-label="نمایش/پنهان">👁</button></div>
-        </label>
-        <p>شماره فرستنده (<span dir="ltr">+983000505</span>) و الگوهای OTP و خوش‌آمدگویی ثابت هستند؛ فقط کلید API لازم است.</p>
-      </div>
-
-      <div class="card">
-        <h2>پیامک خوش‌آمدگویی</h2><p>پس از ایجاد موفق مخاطب، الگوی خوش‌آمدگویی به‌صورت خودکار با نام و نام خانوادگی ارسال می‌شود.</p>
-      </div>
-
-      <div class="card">
-        <h2>فیلدهای داینامیکس</h2><p>نام منطقی فیلدها (Schema name) در CRM شما.</p>
-        <label class="f"><span>فیلد کد ملی در مخاطب <small>(ثابت و تأییدشده)</small></span><input id="contactNationalField" type="text"></label>
-        <label class="f"><span>فیلد شناسه ملی در شرکت <small>(account)</small></span><input id="accountNationalField" type="text"></label>
-        <label class="f"><span>فیلد Title در مخاطب <small>(option set)</small></span><input id="titleField" type="text"></label>
-        <label class="f"><span>مقدار گزینه برای آقا <small>(جناب آقای = 728940000)</small></span><input id="titleMale" type="text"></label>
-        <label class="f"><span>مقدار گزینه برای خانم <small>(سرکار خانم = 728940001)</small></span><input id="titleFemale" type="text"></label>
+        <h2>اتصال به HubSpot</h2>
+        <p>در HubSpot: Settings ← Integrations ← Private Apps ← Create. scopeهای لازم: <code dir="ltr">crm.objects.contacts.read/write</code>، <code dir="ltr">crm.objects.companies.read/write</code>، <code dir="ltr">crm.objects.deals.read</code>، <code dir="ltr">crm.objects.line_items.read</code>، <code dir="ltr">crm.schemas.contacts.write</code> و <code dir="ltr">crm.schemas.companies.write</code> (برای ساخت خودکار فیلدهای کد ملی و تاریخ تولد).</p>
+        <label class="f"><span>توکن Private App</span>
+          <div class="in"><input id="hubspotToken" type="password" autocomplete="off" placeholder="pat-na1-…" dir="ltr"><button type="button" class="eye" data-for="hubspotToken" aria-label="نمایش/پنهان">👁</button></div></label>
+        <div><button class="btn" id="hs-test" type="button">آزمایش اتصال</button> <span id="hs-status" role="status" aria-live="polite"></span></div>
       </div>
     </section>
 
-    <section id="p-close" role="tabpanel" aria-labelledby="tab-close" hidden>
+    <section id="p-kyc" role="tabpanel" aria-labelledby="tab-kyc" hidden>
       <div class="card">
-        <h2>راهنمای سریع</h2><p>این بخش تنظیماتی ندارد؛ دکمه‌ها خودکار روی صفحه‌های فرصت ظاهر می‌شوند.</p>
-        <ul class="g">
-          <li><b>بستن به عنوان برنده:</b> روی فرم فرصت باز؛ مراحل را کامل می‌کند، درآمد واقعی را ثبت می‌کند و فرصت را می‌بندد.</li>
-          <li><b>افزودن محصول:</b> جستجوی فوری با <kbd>↑</kbd> <kbd>↓</kbd> و <kbd>Enter</kbd>؛ فرم ایجاد سریع با قیمت پر شده باز می‌شود.</li>
-          <li><b>فرصت جدید:</b> روی لیست فرصت‌ها؛ بدون زدن Save ساخته می‌شود.</li>
-          <li><b>پنل جلسه:</b> زبانهٔ «جلسه» لبهٔ راست صفحه؛ چند جلسهٔ هم‌زمان با کارت جداگانه. پایان جلسه محصول INT-009 را به تعداد دقیقه اضافه می‌کند (به‌جز فرصت‌های فقط-پرینت).</li>
-          <li>با دکمهٔ کوچک پایین نوار دکمه‌ها می‌توانید آن‌ها را به آیکن جمع کنید.</li>
-          <li>مقدار پیش‌فرض فیلدهای مراحل در بخش «تنظیمات پیشرفته» پنجرهٔ بستن فرصت ذخیره می‌شود.</li>
-        </ul>
+        <h2>زحل و پیامک</h2>
+        <p>استعلام هویت از زحل و ارسال کد تأیید / پیامک خوش‌آمد با IPPanel. کلیدها فقط در پس‌زمینهٔ افزونه استفاده می‌شوند.</p>
+        <label class="f"><span>توکن زحل</span>
+          <div class="in"><input id="token" type="password" autocomplete="off" placeholder="Bearer token" dir="ltr"><button type="button" class="eye" data-for="token" aria-label="نمایش/پنهان">👁</button></div></label>
+        <label class="f"><span>کلید API پنل IPPanel</span>
+          <div class="in"><input id="ippanelApiKey" type="password" autocomplete="off" dir="ltr"><button type="button" class="eye" data-for="ippanelApiKey" aria-label="نمایش/پنهان">👁</button></div></label>
       </div>
     </section>
 
     <section id="p-inv" role="tabpanel" aria-labelledby="tab-inv" hidden>
       <div class="card">
-        <h2>رفتار چاپ</h2><p>روی فرم فرصت، پیش‌نمایش چاپ به‌جای صفحهٔ CRM، فاکتور را نشان می‌دهد.</p>
+        <h2>رفتار چاپ</h2><p>روی صفحهٔ رکورد معامله (Deal) در HubSpot، Ctrl+P به‌جای صفحهٔ هاب‌اسپات، فاکتور را چاپ می‌کند.</p>
         <label class="sw"><input type="checkbox" id="inv-ctrlp"><i></i>
           <span><b>چاپ فاکتور با Ctrl+P و منوی چاپ</b><small>خاموش: فقط دکمهٔ «چاپ فاکتور» فاکتور را چاپ می‌کند.</small></span></label>
         <br>
         <label class="sw"><input type="checkbox" id="inv-buyer"><i></i>
-          <span><b>نمایش مشخصات خریدار</b><small>از مشتری فرصت (شرکت یا شخص) خوانده می‌شود.</small></span></label>
+          <span><b>نمایش مشخصات خریدار</b><small>از شرکت یا مخاطبِ مرتبط با معامله خوانده می‌شود.</small></span></label>
       </div>
       <div class="card">
-        <h2>عنوان و شماره</h2><p>شمارهٔ فاکتور از یک فیلد فرصت خوانده می‌شود.</p>
+        <h2>عنوان و شماره</h2><p>شمارهٔ فاکتور از یک ویژگی معامله خوانده می‌شود.</p>
         <label class="f"><span>عنوان فاکتور</span><input id="inv-title" class="rtl" type="text"></label>
-        <label class="f"><span>فیلد شمارهٔ فاکتور <small>(نام منطقی)</small></span><input id="inv-numfield" type="text"></label>
+        <label class="f"><span>ویژگی شمارهٔ فاکتور <small>(نام داخلی در Deal، پیش‌فرض hs_object_id)</small></span><input id="inv-numfield" type="text"></label>
       </div>
       <div class="card">
         <h2>مشخصات فروشنده</h2><p>فیلد خالی در فاکتور چاپ نمی‌شود.</p>
@@ -167,27 +136,6 @@
         <label class="f"><span>کد پستی</span><input id="inv-spostal" class="rtl" type="text"></label>
         <label class="f"><span>تلفن</span><input id="inv-sphone" class="rtl" type="text"></label>
         <label class="f"><span>نشانی</span><input id="inv-saddr" class="rtl" type="text"></label>
-      </div>
-    </section>
-
-    <section id="p-quick" role="tabpanel" aria-labelledby="tab-quick" hidden>
-      <div class="card">
-        <h2>جلسهٔ سریع (در همهٔ تب‌ها)</h2>
-        <p>دو بار پشت‌سرهم زدن یک کلید در هر سایتی، پنجرهٔ شروع یا پایان جلسه را باز می‌کند؛ نیازی به باز بودن تب CRM نیست (فقط یک بار باید در CRM وارد شده باشید). با <kbd>Esc</kbd> بسته می‌شود.</p>
-        <label class="sw"><input type="checkbox" id="q-enabled"><i></i> میان‌بُرهای صفحه‌کلید فعال باشد</label>
-        <div>
-          <label class="f"><span>کلید شروع جلسه (دو بار)</span>
-            <select id="q-start"><option value="Shift">Shift</option><option value="Control">Ctrl</option><option value="Alt">Alt</option><option value="off">غیرفعال</option></select></label>
-          <label class="f"><span>کلید پایان جلسه (دو بار)</span>
-            <select id="q-end"><option value="Shift">Shift</option><option value="Control">Ctrl</option><option value="Alt">Alt</option><option value="off">غیرفعال</option></select></label>
-        </div>
-        <label class="f"><span>حداکثر فاصلهٔ دو ضربه (میلی‌ثانیه، ۲۰۰ تا ۸۰۰)</span>
-          <input type="text" id="q-tap" inputmode="numeric" dir="ltr"></label>
-        <label class="f"><span>نام لیست قیمت پیش‌فرض</span>
-          <input type="text" id="q-pl" placeholder="قیمت اصلی"></label>
-        <label class="f"><span>آدرس CRM (اختیاری؛ خالی = تشخیص خودکار از تب CRM)</span>
-          <input type="text" id="q-url" dir="ltr" placeholder="https://novincn.crm.systan.com"></label>
-        <label class="sw"><input type="checkbox" id="q-open"><i></i> بعد از شروع، فرصت در تب جدید باز شود</label>
       </div>
     </section>
 
@@ -217,7 +165,7 @@
     </section>
   </div>
 
-  <div class="bar"><div><button class="btn pri" id="save">ذخیره تنظیمات</button><button class="btn" id="reset" type="button">بازگشت به پیش‌فرض فیلدها</button><span id="status" role="status" aria-live="polite"></span></div></div>
+  <div class="bar"><div><button class="btn pri" id="save">ذخیره تنظیمات</button><span id="status" role="status" aria-live="polite"></span></div></div>
 
   
   <script src="options/options.js"></script>

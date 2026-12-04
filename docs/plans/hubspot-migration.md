@@ -22,8 +22,8 @@
 - `src/options/` — توکن HubSpot، توکن زحل، کلید IPPanel، مشخصات فروشنده، پاورقی.
 
 ## Milestoneها
-- [ ] **M0** نوشتن این پلن و push
-- [ ] **M1** حذف همهٔ Dynamics/ماژول‌های بی‌مصرف؛ اسکلت HubSpot (مانیفست، کلاینت API، تنظیمات)؛ typecheck + build سبز
+- [x] **M0** نوشتن این پلن و push
+- [x] **M1** حذف همهٔ Dynamics/ماژول‌های بی‌مصرف؛ اسکلت HubSpot (مانیفست، کلاینت API، تنظیمات)؛ typecheck + build سبز
 - [ ] **M2** KYC روی HubSpot (Contact/Company، تکراری‌یابی، OTP، پیامک خوش‌آمد، propertyهای سفارشی) + تست
 - [ ] **M3** فاکتور فارسی از Deal + Line Items + تست رندر
 - [ ] **M4** گزارش فروش از Deal/Line Item + تست
